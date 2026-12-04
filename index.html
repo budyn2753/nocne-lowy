@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0d0914">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Nocne Łowy Kotki Marty</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0d0914;
+            --bg-card: #181124;
+            --accent: #e0b354;
+            --accent-light: #f7e3b5;
+            --accent-dim: rgba(224, 179, 84, 0.28);
+            --violet: #4a1c5c;
+            --text-main: #f4effa;
+            --text-muted: #b3a6c4;
+            --danger: #ff6b8b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #231436 0%, var(--bg-dark) 80%);
+            color: var(--text-main);
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            overflow-x: hidden;
+        }
+
+        /* Ekran blokady (Hasło: KOTKA2026) */
+        .lock-screen {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, #241338 0%, #09060f 90%);
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .lock-box {
+            max-width: 380px;
+            width: 100%;
+            background: var(--bg-card);
+            border: 1.5px solid var(--accent);
+            border-radius: 16px;
+            padding: 32px 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+        }
+
+        .lock-icon {
+            font-size: 2.3rem;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        .lock-title {
+            font-family: 'Cinzel', serif;
+            color: var(--accent-light);
+            font-size: 1.35rem;
+            letter-spacing: 1.5px;
+            margin-bottom: 10px;
+        }
+
+        .lock-desc {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .lock-input {
+            width: 100%;
+            background: rgba(13, 9, 20, 0.85);
+            border: 1px solid var(--accent-dim);
+            color: var(--accent-light);
+            font-family: 'Cinzel', serif;
+            font-size: 1.05rem;
+            letter-spacing: 2px;
+            text-align: center;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            outline: none;
+            text-transform: uppercase;
+        }
+
+        .lock-input:focus {
+            border-color: var(--accent);
+        }
+
+        .lock-error {
+            color: var(--danger);
+            font-size: 0.95rem;
+            min-height: 22px;
+            margin-bottom: 8px;
+        }
+
+        /* Nagłówek */
+        header {
+            width: 100%;
+            max-width: 440px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--accent-dim);
+            gap: 6px;
+        }
+
+        .brand {
+            font-family: 'Cinzel', serif;
+            color: var(--accent);
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .icon-btn {
+            background: transparent;
+            border: 1px solid var(--accent-dim);
+            color: var(--accent-light);
+            font-family: 'Cinzel', serif;
+            font-size: 0.65rem;
+            padding: 6px 8px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .icon-btn:active {
+            background: var(--accent-dim);
+        }
+
+        /* Nawigacja etapów */
+        .stage-selector {
+            width: 100%;
+            max-width: 440px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin: 12px 0;
+        }
+
+        .stage-btn {
+            background: rgba(24, 17, 36, 0.7);
+            border: 1px solid var(--accent-dim);
+            color: var(--text-muted);
+            font-family: 'Cinzel', serif;
+            font-size: 0.7rem;
+            padding: 8px 4px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.25s;
+            text-align: center;
+        }
+
+        .stage-btn.active {
+            background: linear-gradient(135deg, var(--violet), #2b0f36);
+            border-color: var(--accent);
+            color: var(--accent-light);
+            box-shadow: 0 0 12px rgba(224, 179, 84, 0.25);
+        }
+
+        /* Kontener karty */
+        .card-container {
+            width: 100%;
+            max-width: 420px;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 6px 0;
+            perspective: 1000px;
+        }
+
+        .card {
+            width: 100%;
+            min-height: 390px;
+            background: linear-gradient(160deg, #211633 0%, var(--bg-card) 100%);
+            border: 1.5px solid var(--accent);
+            border-radius: 16px;
+            padding: 22px 20px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.75), inset 0 0 25px rgba(224, 179, 84, 0.08);
+            transition: transform 0.35s ease, opacity 0.25s ease;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            border: 1px solid var(--accent-dim);
+            border-radius: 10px;
+            pointer-events: none;
+        }
+
+        .card.flipping {
+            transform: scale(0.95) rotateY(12deg);
+            opacity: 0.4;
+        }
+
+        .card-meta {
+            text-align: center;
+            z-index: 1;
+        }
+
+        .turn-pill {
+            display: inline-block;
+            background: rgba(224, 179, 84, 0.14);
+            border: 1px solid var(--accent-dim);
+            color: var(--accent-light);
+            font-family: 'Cinzel', serif;
+            font-size: 0.72rem;
+            padding: 4px 12px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            letter-spacing: 0.8px;
+        }
+
+        .stage-badge {
+            font-family: 'Cinzel', serif;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            color: var(--accent);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .card-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.4rem;
+            color: var(--accent-light);
+            line-height: 1.25;
+            margin-top: 2px;
+        }
+
+        .divider {
+            width: 60%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            margin: 12px auto;
+        }
+
+        .card-body {
+            font-size: 1.25rem;
+            line-height: 1.52;
+            text-align: center;
+            color: var(--text-main);
+            z-index: 1;
+            padding: 0 6px;
+        }
+
+        .card-body strong {
+            color: var(--accent-light);
+            font-weight: 600;
+        }
+
+        /* Sekcja minutnika */
+        .timer-box {
+            z-index: 1;
+            margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .timer-btn {
+            background: rgba(224, 179, 84, 0.12);
+            border: 1px solid var(--accent);
+            color: var(--accent-light);
+            font-family: 'Cinzel', serif;
+            font-size: 0.82rem;
+            padding: 8px 18px;
+            border-radius: 24px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .timer-btn.running {
+            background: var(--violet);
+            border-color: #d68fff;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(224, 179, 84, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(224, 179, 84, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(224, 179, 84, 0); }
+        }
+
+        .card-footer {
+            text-align: center;
+            font-size: 0.85rem;
+            font-style: italic;
+            color: var(--text-muted);
+            z-index: 1;
+            margin-top: 10px;
+        }
+
+        /* Przycisk losowania */
+        .controls {
+            width: 100%;
+            max-width: 420px;
+            padding-top: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .draw-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #e0b354 0%, #b5892e 100%);
+            color: #120b1c;
+            border: none;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 1.02rem;
+            letter-spacing: 1.5px;
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 6px 20px rgba(224, 179, 84, 0.3);
+            transition: transform 0.15s;
+        }
+
+        .draw-btn:active {
+            transform: scale(0.98);
+        }
+
+        .counter {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Modale */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(9, 6, 15, 0.92);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 100;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border: 1.5px solid var(--accent);
+            border-radius: 16px;
+            padding: 22px;
+            max-width: 420px;
+            width: 100%;
+            max-height: 90dvh;
+            overflow-y: auto;
+            color: var(--text-main);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.9);
+            text-align: center;
+        }
+
+        .modal-content h2 {
+            font-family: 'Cinzel', serif;
+            color: var(--accent);
+            font-size: 1.2rem;
+            margin-bottom: 14px;
+        }
+
+        .modal-content h3 {
+            font-family: 'Cinzel', serif;
+            color: var(--accent-light);
+            font-size: 0.95rem;
+            margin: 14px 0 8px;
+            border-bottom: 1px solid var(--accent-dim);
+            padding-bottom: 4px;
+            text-align: left;
+        }
+
+        .modal-content ul {
+            list-style: none;
+            font-size: 1.05rem;
+            line-height: 1.45;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .modal-content li {
+            margin-bottom: 8px;
+            padding-left: 16px;
+            position: relative;
+        }
+
+        .modal-content li::before {
+            content: "🐾";
+            position: absolute;
+            left: -2px;
+            font-size: 0.75rem;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .form-control {
+            width: 100%;
+            background: rgba(13, 9, 20, 0.85);
+            border: 1px solid var(--accent-dim);
+            color: var(--text-main);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.05rem;
+            padding: 8px 10px;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            background: rgba(224, 179, 84, 0.15);
+            border: 1px solid var(--accent);
+            color: var(--accent-light);
+            font-family: 'Cinzel', serif;
+            font-size: 0.82rem;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+
+        .close-modal {
+            width: 100%;
+            background: transparent;
+            border: 1px solid var(--accent-dim);
+            color: var(--text-muted);
+            font-family: 'Cinzel', serif;
+            font-size: 0.82rem;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        .custom-list {
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .custom-item {
+            background: rgba(13, 9, 20, 0.6);
+            border: 1px solid var(--accent-dim);
+            padding: 8px 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95rem;
+        }
+
+        .delete-btn {
+            background: transparent;
+            border: none;
+            color: var(--danger);
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 0 6px;
+        }
+
+        .qr-frame {
+            background: #ffffff;
+            padding: 14px;
+            border-radius: 12px;
+            display: inline-block;
+            margin: 12px 0;
+            border: 2px solid var(--accent);
+        }
+
+        .qr-frame img {
+            display: block;
+            width: 200px;
+            height: 200px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ekran logowania hasłem (KOTKA2026) -->
+    <div class="lock-screen" id="lock-screen">
+        <div class="lock-box">
+            <div class="lock-icon">🐾</div>
+            <h1 class="lock-title">Nocne Łowy Kotki Marty</h1>
+            <p class="lock-desc">Wstęp do kociego legowiska wymaga podania tajnego hasła.</p>
+            <input type="text" id="pass-input" class="lock-input" placeholder="Wpisz hasło..." onkeydown="if(event.key==='Enter') checkPassword()">
+            <div class="lock-error" id="lock-error"></div>
+            <button class="draw-btn" onclick="checkPassword()">Wejdź na Łowy</button>
+        </div>
+    </div>
+
+    <header>
+        <div class="brand">🐾 Łowy Marty</div>
+        <div class="header-actions">
+            <button class="icon-btn" onclick="toggleModal('qr-modal', true)">Kod QR</button>
+            <button class="icon-btn" onclick="toggleModal('custom-modal', true)">+ Gracze / Karty</button>
+            <button class="icon-btn" onclick="toggleModal('rules-modal', true)">Zasady</button>
+        </div>
+    </header>
+
+    <div class="stage-selector">
+        <button class="stage-btn active" data-mode="auto" onclick="setMode('auto', this)">Auto<br><small>Polowanie</small></button>
+        <button class="stage-btn" data-mode="1" onclick="setMode('1', this)">Etap I<br><small>Mruczenie</small></button>
+        <button class="stage-btn" data-mode="2" onclick="setMode('2', this)">Etap II<br><small>Pazurki</small></button>
+        <button class="stage-btn" data-mode="3" onclick="setMode('3', this)">Etap III<br><small>Dzika Noc</small></button>
+    </div>
+
+    <main class="card-container">
+        <div class="card" id="card">
+            <div class="card-meta">
+                <span class="turn-pill" id="turn-pill">Nocna Zabawa dla Dwojga</span>
+                <span class="stage-badge" id="card-stage">Zasady Kociej Gry</span>
+                <h1 class="card-title" id="card-title">Witaj, Kotko Marto</h1>
+                <div class="divider"></div>
+            </div>
+
+            <div class="card-body" id="card-text">
+                Przygotujcie <strong>maskę kota</strong>, <strong>pejczyk</strong>, <strong>paski</strong> oraz <strong>kulkę</strong>.<br><br>
+                W prawym górnym rogu możecie wpisać imię partnera lub dopisać własne karty. Kliknij poniżej, aby rozpocząć łowy.
+            </div>
+
+            <div class="timer-box" id="timer-box" style="display: none;">
+                <button class="timer-btn" id="timer-btn" onclick="toggleTimer()">
+                    ⏳ Uruchom minutnik (<span id="timer-display">02:00</span>)
+                </button>
+            </div>
+
+            <div class="card-footer" id="card-footer">
+                Z przymrużeniem oka i pazurkiem
+            </div>
+        </div>
+    </main>
+
+    <div class="controls">
+        <button class="draw-btn" onclick="drawNextCard()">Wylosuj Kolejną Kartę</button>
+        <div class="counter" id="counter-text">Talia gotowa (20 kart)</div>
+    </div>
+
+    <!-- Modal z kodem QR -->
+    <div class="modal-overlay" id="qr-modal" onclick="if(event.target === this) toggleModal('qr-modal', false)">
+        <div class="modal-content">
+            <h2>Kod QR do Gry</h2>
+            <p style="color: var(--text-muted); font-size: 1rem;">Zeskanuj telefonem, aby otworzyć grę na drugim urządzeniu.</p>
+            <div class="qr-frame">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=https://budyn2753.github.io/nocne-lowy/" alt="Kod QR Nocne Łowy">
+            </div>
+            <p style="color: var(--accent-light); font-family: 'Cinzel', serif; font-size: 0.9rem;">Hasło: KOTKA2026</p>
+            <button class="close-modal" onclick="toggleModal('qr-modal', false)">Zamknij</button>
+        </div>
+    </div>
+
+    <!-- Modal z zasadami -->
+    <div class="modal-overlay" id="rules-modal" onclick="if(event.target === this) toggleModal('rules-modal', false)">
+        <div class="modal-content">
+            <h2>Zasady Kocich Łowów</h2>
+            <ul>
+                <li><strong>Bezpieczne słowo („Miau”):</strong> W każdej chwili każda ze stron może powiedzieć „Miau”, aby złagodzić zadanie lub pominąć rekwizyt – ma być zmysłowo i zabawnie!</li>
+                <li><strong>Tryb Auto (Polowanie):</strong> Prowadzi Was przez 12 kart – od zmysłowego mruczenia (Etap I), przez lekkie krępowanie (Etap II), aż po finał (Etap III).</li>
+                <li><strong>Losowanie tury:</strong> Aplikacja na zmianę wskazuje osobę, która przejmuje inicjatywę w danej rundzie.</li>
+                <li><strong>Kara za ucieczkę:</strong> Odmowa wykonania karty oznacza zdjęcie jednej części garderoby oraz 3 lekkie klapsy pejczykiem.</li>
+            </ul>
+            <button class="close-modal" onclick="toggleModal('rules-modal', false)">Powrót do Gry</button>
+        </div>
+    </div>
+
+    <!-- Modal: Personalizacja imion i własnych kart -->
+    <div class="modal-overlay" id="custom-modal" onclick="if(event.target === this) toggleModal('custom-modal', false)">
+        <div class="modal-content">
+            <h2>Personalizacja Gry</h2>
+
+            <h3>1. Imiona Graczy</h3>
+            <div class="form-group">
+                <label>Kotka:</label>
+                <input type="text" id="player1-input" class="form-control" value="Kotka Marta">
+            </div>
+            <div class="form-group">
+                <label>Partner / Treser:</label>
+                <input type="text" id="player2-input" class="form-control" value="Partner">
+            </div>
+            <button class="btn-secondary" onclick="savePlayers()">Zapisz Imiona</button>
+
+            <h3>2. Dodaj Własną Kartę</h3>
+            <div class="form-group">
+                <label>Tytuł karty:</label>
+                <input type="text" id="new-card-title" class="form-control" placeholder="np. Tajna Sztuczka Kotki">
+            </div>
+            <div class="form-group">
+                <label>Etap:</label>
+                <select id="new-card-stage" class="form-control">
+                    <option value="1">Etap I • Mruczenie (Rozgrzewka)</option>
+                    <option value="2">Etap II • Pazurki (Środek)</option>
+                    <option value="3">Etap III • Dzika Noc (Finał)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Treść zadania:</label>
+                <textarea id="new-card-text" class="form-control" rows="3" placeholder="Opisz zadanie do wykonania..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Czas minutnika (w sekundach, 0 = brak):</label>
+                <input type="number" id="new-card-time" class="form-control" value="0" min="0" step="30">
+            </div>
+            <button class="btn-secondary" onclick="addCustomCard()">+ Dodaj Kartę do Talii</button>
+
+            <div class="custom-list" id="custom-cards-list"></div>
+
+            <button class="close-modal" onclick="toggleModal('custom-modal', false)">Gotowe</button>
+        </div>
+    </div>
+
+    <script>
+        // Hasło: KOTKA2026 (zakodowane w Base64)
+        const SECRET_CODE = "S09US0EyMDI2";
+
+        function checkPassword() {
+            const val = document.getElementById('pass-input').value.trim().toUpperCase();
+            if (btoa(val) === SECRET_CODE) {
+                localStorage.setItem('cat_unlocked_marta', 'true');
+                document.getElementById('lock-screen').style.display = 'none';
+            } else {
+                document.getElementById('lock-error').textContent = "Nieprawidłowe hasło. Kotka nie otwiera drzwi.";
+            }
+        }
+
+        if (localStorage.getItem('cat_unlocked_marta') === 'true') {
+            document.getElementById('lock-screen').style.display = 'none';
+        }
+
+        const baseCards = [
+            // ETAP I: Mruczenie (Rozgrzewka)
+            { stage: 1, stageName: "Etap I • Mruczenie", title: "Koci Spacer", text: "Załóż <strong>maskę kota</strong>. Podejdź powoli do partnera, ocierając się o niego jak kotka domagająca się pieszczot, po czym bez użycia rąk rozepnij mu jeden guzik lub zamek.", time: 0, hint: "Rekwizyt: maska kota" },
+            { stage: 1, stageName: "Etap I • Mruczenie", title: "Aksamitny Pejczyk", text: "Partner zamyka oczy. Przez <strong>2 minuty</strong> używaj pejczyka wyłącznie jako pędzelka – gładząc nim powoli jego szyję, klatkę piersiową i wewnętrzną stronę ud. Zero uderzeń, samo drażnienie.", time: 120, hint: "Rekwizyt: pejczyk (delikatnie)" },
+            { stage: 1, stageName: "Etap I • Mruczenie", title: "Znaczenie Terenu", text: "Przez <strong>minutę</strong> składaj powolne, gorące pocałunki i delikatne ugryzienia na szyi, obojczykach oraz za uchem partnera, mrucząc mu cicho do ucha.", time: 60, hint: "Ciepły oddech i usta" },
+            { stage: 1, stageName: "Etap I • Mruczenie", title: "Kocia Zwinność", text: "Usiądź partnerowi na kolanach (twarzą do niego) w <strong>masce kota</strong>. Przez <strong>2 minuty</strong> ocieraj się o niego biodrami w powolnym, hipnotyzującym rytmie, utrzymując kontakt wzrokowy.", time: 120, hint: "Rekwizyt: maska kota" },
+            { stage: 1, stageName: "Etap I • Mruczenie", title: "Pierwszy Pazur", text: "Zdejmij partnerowi górną część ubrania. Przez <strong>2 minuty</strong> przejeżdżaj powoli paznokciami wzdłuż jego pleców i klatki piersiowej, a na koniec wymierz <strong>2 lekkie, rozgrzewające klapsy</strong> pejczykiem.", time: 120, hint: "Rekwizyt: pejczyk" },
+            { stage: 1, stageName: "Etap I • Mruczenie", title: "Mleko dla Kotki", text: "Partner klęka przed Tobą i przez <strong>2 minuty</strong> pieści Twoje uda, biodra oraz brzuch wyłącznie ustami i językiem. Ty w tym czasie bawisz się jego włosami.", time: 120, hint: "Czysta przyjemność" },
+            { stage: 1, stageName: "Etap I • Mruczenie", title: "Smycz z Paska", text: "Załóż jeden z pasków na nadgarstek lub delikatnie wokół szyi partnera (jak ozdobną obrożę) i przyciągnij go do siebie na <strong>minutę</strong> głębokich, namiętnych pocałunków.", time: 60, hint: "Rekwizyt: pasek" },
+
+            // ETAP II: Pazurki (Środek gry)
+            { stage: 2, stageName: "Etap II • Pazurki", title: "W Sidełkach", text: "Użyj pasków z zestawu, aby związać dłonie partnera (z przodu lub nad głową). Przez <strong>3 minuty</strong> masz go całkowicie na swoją łaskę – pieść go ustami i dłońmi, ale nie pozwól mu dotknąć Ciebie.", time: 180, hint: "Rekwizyt: paski" },
+            { stage: 2, stageName: "Etap II • Pazurki", title: "Cisza w Klatce", text: "Załóż partnerowi <strong>kulkę kneblującą</strong> (lub załóż ją sobie). Przez <strong>2 minuty</strong> druga osoba pieści wrażliwe miejsca – jedyną dozwoloną reakcją jest ciche mruczenie.", time: 120, hint: "Rekwizyt: kulka" },
+            { stage: 2, stageName: "Etap II • Pazurki", title: "Test Odwagi", text: "Partner odwraca się plecami i opiera dłońmi o łóżko. Wymierz mu serię <strong>5 klapsów pejczykiem</strong> – zaczynając od bardzo lekkiego, a kończąc na mocniejszym, po czym od razu ucałuj te miejsca.", time: 0, hint: "Rekwizyt: pejczyk" },
+            { stage: 2, stageName: "Etap II • Pazurki", title: "Związana Kotka", text: "Osoba losująca zakłada <strong>maskę kota</strong> i pozwala spiąć swoje nadgarstki paskiem. Druga strona przez <strong>3 minuty</strong> decyduje o każdym dotyku, pocałunku i muśnięciu pejczykiem.", time: 180, hint: "Rekwizyty: maska + paski + pejczyk" },
+            { stage: 2, stageName: "Etap II • Pazurki", title: "Bez Użycia Rąk", text: "Zdejmijcie resztę bielizny. Przez <strong>3 minuty</strong> pieść partnera wyłącznie ustami, językiem i ciałem – Twoje dłonie muszą przez cały czas spoczywać na jego biodrach lub za Twoimi plecami.", time: 180, hint: "Zmysłowa zabawa" },
+            { stage: 2, stageName: "Etap II • Pazurki", title: "Kompletny Zestaw", text: "Partner zakłada <strong>maskę kota</strong> oraz <strong>kulkę</strong>. Przez <strong>2 minuty</strong> wodzisz pejczykiem i dłońmi po jego ciele, badając, gdzie reaguje najmocniej.", time: 120, hint: "Rekwizyty: maska + kulka + pejczyk" },
+            { stage: 2, stageName: "Etap II • Pazurki", title: "Kocia Zabawa z Myszką", text: "Doprowadź partnera pieszczotami dłoni lub ust niemal na sam szczyt, po czym zatrzymaj się na 15 sekund i delikatnie uderz go pejczykiem w udo. Powtórz to <strong>2 razy</strong>.", time: 0, hint: "Rekwizyt: pejczyk" },
+
+            // ETAP III: Dzika Noc (Finał)
+            { stage: 3, stageName: "Etap III • Dzika Noc", title: "Tresura Kotki", text: "Kotka w <strong>masce</strong> opiera się dłońmi o łóżko. Partner staje za nią, chwyta za biodra (lub trzyma końce pasków) i narzuca dzikie, drapieżne tempo, przypominając pejczykiem, kto tu rządzi.", time: 0, hint: "Rekwizyty: maska + pejczyk" },
+            { stage: 3, stageName: "Etap III • Dzika Noc", title: "Królowa Nocnych Łowów", text: "Przejmujesz całkowitą kontrolę. Dosiadasz partnera w <strong>masce kota</strong> i narzucasz dokładnie takie tempo oraz głębokość, na jakie masz największą ochotę.", time: 0, hint: "Rekwizyt: maska kota" },
+            { stage: 3, stageName: "Etap III • Dzika Noc", title: "Pełne Uległość", text: "Partner ma spięte paskami dłonie (lub trzyma je nad głową). Przez najbliższe <strong>4 minuty</strong> wykonujesz z nim dowolną pozycję lub pieszczotę – on nie ma prawa się ruszyć bez pozwolenia.", time: 240, hint: "Rekwizyt: paski" },
+            { stage: 3, stageName: "Etap III • Dzika Noc", title: "Nocny Krzyk Bez Słów", text: "Zdejmijcie wszystkie blokady. Jeśli macie ochotę, użyjcie kulki na czas ostrego zbliżenia w ulubionej pozycji – liczą się tylko oddechy, mruczenie i rytm.", time: 0, hint: "Opcjonalnie: kulka" },
+            { stage: 3, stageName: "Etap III • Dzika Noc", title: "Rozkaz Kotki", text: "Wskazujesz <strong>jedną konkretną pozycję lub fantazję</strong>, którą musicie zrealizować tu i teraz. Partner wykonuje Twoje polecenie z pełnym zaangażowaniem.", time: 0, hint: "Twoja zasada" },
+            { stage: 3, stageName: "Etap III • Dzika Noc", title: "Finał Bez Pazurków", text: "Odrzućcie paski, pejczyk i wszelkie zasady. Przytulcie się mocno i zróbcie to dokładnie tak, jak oboje lubicie najbardziej – aż do wspólnego, gorącego finału.", time: 0, hint: "Wielki finał" }
+        ];
+
+        let customCards = JSON.parse(localStorage.getItem('cat_custom_cards') || '[]');
+        let players = JSON.parse(localStorage.getItem('cat_players') || '["Kotka Marta", "Partner"]');
+        let turnIndex = 0;
+
+        let currentMode = 'auto';
+        let deck = [];
+        let timerInterval = null;
+        let remainingSeconds = 0;
+        let defaultSeconds = 0;
+        let isTimerRunning = false;
+
+        document.getElementById('player1-input').value = players[0];
+        document.getElementById('player2-input').value = players[1];
+        renderCustomCardsList();
+
+        function savePlayers() {
+            const p1 = document.getElementById('player1-input').value.trim() || "Kotka Marta";
+            const p2 = document.getElementById('player2-input').value.trim() || "Partner";
+            players = [p1, p2];
+            localStorage.setItem('cat_players', JSON.stringify(players));
+            alert("Zapisano imiona graczy!");
+        }
+
+        function addCustomCard() {
+            const title = document.getElementById('new-card-title').value.trim();
+            const stage = parseInt(document.getElementById('new-card-stage').value);
+            const text = document.getElementById('new-card-text').value.trim();
+            const time = parseInt(document.getElementById('new-card-time').value) || 0;
+
+            if (!title || !text) {
+                alert("Wpisz tytuł oraz treść zadania.");
+                return;
+            }
+
+            const stageNames = {
+                1: "Etap I • Własna Karta",
+                2: "Etap II • Własna Karta",
+                3: "Etap III • Własna Karta"
+            };
+
+            customCards.push({
+                id: Date.now(),
+                stage: stage,
+                stageName: stageNames[stage],
+                title: title,
+                text: text,
+                time: time,
+                hint: "Własna karta"
+            });
+
+            localStorage.setItem('cat_custom_cards', JSON.stringify(customCards));
+            document.getElementById('new-card-title').value = '';
+            document.getElementById('new-card-text').value = '';
+            document.getElementById('new-card-time').value = '0';
+
+            renderCustomCardsList();
+            buildDeck(currentMode);
+            alert("Dodano nową kartę do talii!");
+        }
+
+        function deleteCustomCard(id) {
+            customCards = customCards.filter(c => c.id !== id);
+            localStorage.setItem('cat_custom_cards', JSON.stringify(customCards));
+            renderCustomCardsList();
+            buildDeck(currentMode);
+        }
+
+        function renderCustomCardsList() {
+            const container = document.getElementById('custom-cards-list');
+            container.innerHTML = '';
+            customCards.forEach(c => {
+                const div = document.createElement('div');
+                div.className = 'custom-item';
+                div.innerHTML = `<span><strong>[Etap ${c.stage}]</strong> ${c.title}</span><button class="delete-btn" onclick="deleteCustomCard(${c.id})">✕</button>`;
+                container.appendChild(div);
+            });
+        }
+
+        function getAllCards() {
+            return [...baseCards, ...customCards];
+        }
+
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function buildDeck(mode) {
+            const all = getAllCards();
+            if (mode === 'auto') {
+                const s1 = shuffle(all.filter(c => c.stage === 1)).slice(0, 4);
+                const s2 = shuffle(all.filter(c => c.stage === 2)).slice(0, 4);
+                const s3 = shuffle(all.filter(c => c.stage === 3)).slice(0, 4);
+                deck = [...s1, ...s2, ...s3];
+            } else {
+                const stageNum = parseInt(mode);
+                deck = shuffle(all.filter(c => c.stage === stageNum));
+            }
+            updateCounter();
+        }
+
+        function setMode(mode, btn) {
+            currentMode = mode;
+            document.querySelectorAll('.stage-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            stopTimer();
+            buildDeck(mode);
+            drawNextCard();
+        }
+
+        function updateCounter() {
+            const el = document.getElementById('counter-text');
+            if (deck.length === 0) {
+                el.textContent = "Koniec talii w tym trybie – kliknij, by potasować ponownie";
+            } else {
+                el.textContent = `Pozostało kart w talii: ${deck.length}`;
+            }
+        }
+
+        function drawNextCard() {
+            stopTimer();
+            if (deck.length === 0) {
+                buildDeck(currentMode);
+            }
+
+            const cardEl = document.getElementById('card');
+            cardEl.classList.add('flipping');
+
+            setTimeout(() => {
+                const card = deck.shift();
+                const activePlayer = players[turnIndex % 2];
+                turnIndex++;
+
+                document.getElementById('turn-pill').textContent = `Kolej: ${activePlayer}`;
+                document.getElementById('card-stage').textContent = card.stageName;
+                document.getElementById('card-title').textContent = card.title;
+                document.getElementById('card-text').innerHTML = card.text;
+                document.getElementById('card-footer').textContent = card.hint;
+
+                const timerBox = document.getElementById('timer-box');
+                if (card.time > 0) {
+                    defaultSeconds = card.time;
+                    remainingSeconds = card.time;
+                    updateTimerDisplay();
+                    timerBox.style.display = 'flex';
+                } else {
+                    timerBox.style.display = 'none';
+                }
+
+                updateCounter();
+                cardEl.classList.remove('flipping');
+            }, 200);
+        }
+
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60).toString().padStart(2, '0');
+            const s = (sec % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timer-display').textContent = formatTime(remainingSeconds);
+        }
+
+        function toggleTimer() {
+            const btn = document.getElementById('timer-btn');
+            if (isTimerRunning) {
+                stopTimer();
+            } else {
+                if (remainingSeconds <= 0) remainingSeconds = defaultSeconds;
+                isTimerRunning = true;
+                btn.classList.add('running');
+                btn.innerHTML = `⏸ Pauza (<span id="timer-display">${formatTime(remainingSeconds)}</span>)`;
+
+                timerInterval = setInterval(() => {
+                    remainingSeconds--;
+                    updateTimerDisplay();
+                    if (remainingSeconds <= 0) {
+                        stopTimer();
+                        btn.innerHTML = `🔔 Czas minął! (Powtórz)`;
+                        if (navigator.vibrate) {
+                            navigator.vibrate([400, 200, 400, 200, 600]);
+                        }
+                    }
+                }, 1000);
+            }
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            const btn = document.getElementById('timer-btn');
+            btn.classList.remove('running');
+            btn.innerHTML = `⏳ Uruchom minutnik (<span id="timer-display">${formatTime(remainingSeconds)}</span>)`;
+        }
+
+        function toggleModal(id, show) {
+            document.getElementById(id).classList.toggle('open', show);
+        }
+
+        buildDeck('auto');
+    </script>
+</body>
+</html>
